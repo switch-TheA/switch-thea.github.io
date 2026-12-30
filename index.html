@@ -227,6 +227,26 @@ a.card.svc-link:active{transform:scale(.99)}
  body{padding-bottom:86px}
 }
 @media(prefers-reduced-motion:reduce){.wa-float{transition:none}}
+
+/* song toast */
+.song{position:fixed;top:84px;inset-inline-start:16px;z-index:90;display:flex;align-items:center;gap:12px;background:rgba(17,17,17,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 16px 48px rgba(0,0,0,.55);transform:translateY(-140%);opacity:0;transition:transform .7s var(--ease),opacity .5s;max-width:min(340px,calc(100vw - 32px))}
+.song.show{transform:none;opacity:1}
+.song.mini{padding:8px;border-radius:50%}
+.song.mini .song-meta{display:none}
+.song-disc{width:38px;height:38px;border-radius:50%;flex:none;background:conic-gradient(from 0deg,var(--red),var(--blue),var(--red));display:grid;place-items:center;animation:spin 5s linear infinite}
+.song-disc::after{content:"";width:12px;height:12px;border-radius:50%;background:#000;border:2px solid rgba(255,255,255,.7)}
+.song.paused .song-disc{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.song-meta{min-width:0}
+.song-title{font-size:14px;font-weight:700;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-artist{font-size:12px;color:var(--mut);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-btn{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--s2);color:#fff;cursor:pointer;display:grid;place-items:center}
+.song-btn svg{width:18px;height:18px}
+.song .ic-off{display:none}
+.song.muted .ic-on{display:none}
+.song.muted .ic-off{display:block}
+#songFrame{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.song-disc{animation:none}.song{transition:none}}
 </style>
 </head>
 <body>
@@ -376,6 +396,16 @@ a.card.svc-link:active{transform:scale(.99)}
 </div></div></section>
 </main>
 <footer><div class="wrap"><a class="logo" href="#top"><img src="logo.jpg" alt="" width="32" height="32">Switch</a><a class="cap" href="https://wa.me/963945631537?text=0" target="_blank" rel="noopener">راسلنا على واتساب</a><span class="cap">© 2026 Switch</span></div></footer>
+
+<div class="song" id="songToast" role="status" aria-label="الأغنية المشغلة">
+ <span class="song-disc" aria-hidden="true"></span>
+ <span class="song-meta"><span class="song-title" dir="ltr">Mind</span><br><span class="song-artist" dir="ltr">Skrillex &amp; Diplo feat. Kai</span></span>
+ <button class="song-btn" id="songMute" type="button" aria-label="كتم الأغنية" aria-pressed="false">
+  <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+  <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>
+ </button>
+</div>
+<div id="songFrame" aria-hidden="true"></div>
 <a class="wa-float" id="waFloat" href="https://wa.me/963945631537?text=0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg>راسلنا على واتساب</a>
 <script>
 const nav=document.getElementById('nav'),mb=document.getElementById('menu');
@@ -446,5 +476,34 @@ let last=0;(function f(ts){requestAnimationFrame(f);if(!vis||document.hidden||ts
 if(f&&hero){new IntersectionObserver(e=>f.classList.toggle('show',!e[0].isIntersecting),{rootMargin:'-72px 0px 0px 0px'}).observe(hero)}
 const wall=document.querySelector('.wall');
 if(wall){const wo2=new IntersectionObserver(e=>{if(e[0].isIntersecting){wall.classList.add('wall-on');wo2.disconnect()}},{rootMargin:'700px 0px'});wo2.observe(wall)}})();
+</script>
+
+<script>
+/* song on open: toast from top corner, auto-collapse, mute toggle.
+   Browsers block unmuted autoplay, so playback starts muted and the
+   first tap anywhere (or the button) turns the sound on. */
+(()=>{const toast=document.getElementById('songToast'),btn=document.getElementById('songMute');
+let player=null,ready=false,userMuted=false,soundOn=false;
+const setUI=()=>{const m=!soundOn||userMuted;toast.classList.toggle('muted',m);
+ btn.setAttribute('aria-pressed',m);btn.setAttribute('aria-label',m?'تشغيل صوت الأغنية':'كتم الأغنية')};
+const collapse=()=>toast.classList.add('mini');
+setTimeout(()=>toast.classList.add('show'),600);
+setTimeout(collapse,7600);
+const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('songFrame',{height:'1',width:'1',videoId:'fDrTbLXHKu8',
+ playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0},
+ events:{onReady:e=>{ready=true;e.target.playVideo()},
+ onStateChange:e=>{toast.classList.toggle('paused',e.data!==1);
+  if(e.data===0){e.target.seekTo(0);e.target.playVideo()}}}})};
+const enableSound=()=>{if(!ready||userMuted||soundOn)return;
+ player.unMute();player.setVolume(70);player.playVideo();soundOn=true;setUI()};
+addEventListener('pointerdown',e=>{if(!toast.contains(e.target))enableSound()},{once:false});
+btn.onclick=()=>{if(!ready)return;
+ if(toast.classList.contains('mini')){toast.classList.remove('mini');setTimeout(collapse,5000)}
+ if(!soundOn){userMuted=false;enableSound();return}
+ userMuted=!userMuted;
+ if(userMuted)player.mute();else{player.unMute();player.playVideo()}
+ setUI()};
+setUI()})();
 </script>
 </body></html>
