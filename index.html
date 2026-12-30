@@ -400,9 +400,9 @@ a.card.svc-link:active{transform:scale(.99)}
 <div class="song" id="songToast" role="status" aria-label="الأغنية المشغلة">
  <span class="song-disc" aria-hidden="true"></span>
  <span class="song-meta"><span class="song-title" dir="ltr">Mind</span><br><span class="song-artist" dir="ltr">Skrillex &amp; Diplo feat. Kai</span></span>
- <button class="song-btn" id="songMute" type="button" aria-label="كتم الأغنية" aria-pressed="false">
-  <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
-  <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>
+ <button class="song-btn" id="songMute" type="button" aria-label="إيقاف الأغنية" aria-pressed="false">
+  <svg class="ic-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+  <svg class="ic-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.6.9l10-6.5c.6-.4.6-1.4 0-1.8l-10-6.5C8.9 4.2 8 4.7 8 5.5z"/></svg>
  </button>
 </div>
 <div id="songFrame" aria-hidden="true"></div>
@@ -485,7 +485,7 @@ if(wall){const wo2=new IntersectionObserver(e=>{if(e[0].isIntersecting){wall.cla
 (()=>{const toast=document.getElementById('songToast'),btn=document.getElementById('songMute');
 let player=null,ready=false,userMuted=false,soundOn=false;
 const setUI=()=>{const m=!soundOn||userMuted;toast.classList.toggle('muted',m);
- btn.setAttribute('aria-pressed',m);btn.setAttribute('aria-label',m?'تشغيل صوت الأغنية':'كتم الأغنية')};
+ btn.setAttribute('aria-pressed',m);btn.setAttribute('aria-label',m?'تشغيل الأغنية':'إيقاف الأغنية')};
 const collapse=()=>toast.classList.add('mini');
 setTimeout(()=>toast.classList.add('show'),600);
 setTimeout(collapse,7600);
@@ -502,7 +502,8 @@ btn.onclick=()=>{if(!ready)return;
  if(toast.classList.contains('mini')){toast.classList.remove('mini');setTimeout(collapse,5000)}
  if(!soundOn){userMuted=false;enableSound();return}
  userMuted=!userMuted;
- if(userMuted)player.mute();else{player.unMute();player.playVideo()}
+ if(userMuted)player.pauseVideo();else{player.unMute();player.playVideo()}
+ toast.classList.toggle('paused',userMuted);
  setUI()};
 setUI()})();
 </script>
