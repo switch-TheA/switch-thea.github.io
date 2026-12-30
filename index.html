@@ -499,7 +499,7 @@ if(wall){const wo2=new IntersectionObserver(e=>{if(e[0].isIntersecting){wall.cla
    Browsers block unmuted autoplay, so playback starts muted and the
    first tap anywhere (or the button) turns the sound on. */
 (()=>{const toast=document.getElementById('songToast'),btn=document.getElementById('songMute');
-let player=null,ready=false,userMuted=false,soundOn=false,cur=0;
+let player=null,ready=false,userMuted=false,soundOn=false,cur=0,pendingSound=false;
 const tracks=[{id:'fDrTbLXHKu8',t:'Mind',a:'Skrillex & Diplo feat. Kai'},
 {id:'zyXmsVwZqX4',t:'Why We Lose',a:'Cartoon, Jéja feat. Coleman Trapp'}];
 const titleEl=toast.querySelector('.song-title'),artistEl=toast.querySelector('.song-artist');
@@ -510,23 +510,24 @@ const setUI=()=>{const m=!soundOn||userMuted;toast.classList.toggle('muted',m);
 const collapse=()=>toast.classList.add('mini');
 setTimeout(()=>toast.classList.add('show'),600);
 setTimeout(collapse,7600);
-const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+let apiLoading=false;const loadAPI=()=>{if(apiLoading)return;apiLoading=true;
+const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag)};
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('songFrame',{height:'1',width:'1',videoId:tracks[0].id,
  playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0},
- events:{onReady:e=>{ready=true;e.target.playVideo()},
+ events:{onReady:e=>{ready=true;if(soundOn||pendingSound){soundOn=true;e.target.unMute();e.target.setVolume(70)}e.target.playVideo();setUI()},
  onStateChange:e=>{toast.classList.toggle('paused',e.data!==1);
   if(e.data===0){cur=(cur+1)%tracks.length;showTrack();e.target.loadVideoById(tracks[cur].id);if(!soundOn||userMuted)e.target.mute()}}}})};
-const enableSound=()=>{if(!ready||userMuted||soundOn)return;
+const enableSound=()=>{loadAPI();if(!ready||userMuted||soundOn)return;
  player.unMute();player.setVolume(70);player.playVideo();soundOn=true;setUI()};
 addEventListener('pointerdown',e=>{if(!toast.contains(e.target))enableSound()},{once:false});
-btn.onclick=()=>{if(!ready)return;
+btn.onclick=()=>{loadAPI();if(!ready)return;
  if(toast.classList.contains('mini')){toast.classList.remove('mini');setTimeout(collapse,5000)}
- if(!soundOn){userMuted=false;enableSound();return}
+ if(!soundOn){userMuted=false;pendingSound=true;enableSound();return}
  userMuted=!userMuted;
  if(userMuted)player.pauseVideo();else{player.unMute();player.playVideo()}
  toast.classList.toggle('paused',userMuted);
  setUI()};
-document.getElementById('songNext').onclick=()=>{if(!ready)return;
+document.getElementById('songNext').onclick=()=>{loadAPI();if(!ready)return;
  cur=(cur+1)%tracks.length;showTrack();player.loadVideoById(tracks[cur].id);
  if(soundOn&&!userMuted){player.unMute();player.setVolume(70)}else player.mute();
  toast.classList.remove('paused')};
