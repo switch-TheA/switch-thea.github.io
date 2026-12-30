@@ -232,7 +232,7 @@ a.card.svc-link:active{transform:scale(.99)}
 .song{position:fixed;top:84px;inset-inline-start:16px;z-index:90;display:flex;align-items:center;gap:12px;background:rgba(17,17,17,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 16px 48px rgba(0,0,0,.55);transform:translateY(-140%);opacity:0;transition:transform .7s var(--ease),opacity .5s;max-width:min(340px,calc(100vw - 32px))}
 .song.show{transform:none;opacity:1}
 .song.mini{padding:8px;border-radius:50%}
-.song.mini .song-meta{display:none}
+.song.mini .song-meta,.song.mini #songNext{display:none}
 .song-disc{width:38px;height:38px;border-radius:50%;flex:none;background:conic-gradient(from 0deg,var(--red),var(--blue),var(--red));display:grid;place-items:center;animation:spin 5s linear infinite}
 .song-disc::after{content:"";width:12px;height:12px;border-radius:50%;background:#000;border:2px solid rgba(255,255,255,.7)}
 .song.paused .song-disc{animation-play-state:paused}
@@ -404,6 +404,9 @@ a.card.svc-link:active{transform:scale(.99)}
   <svg class="ic-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
   <svg class="ic-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.6.9l10-6.5c.6-.4.6-1.4 0-1.8l-10-6.5C8.9 4.2 8 4.7 8 5.5z"/></svg>
  </button>
+ <button class="song-btn" id="songNext" type="button" aria-label="الأغنية التالية">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.5v11c0 .8.9 1.3 1.6.9l7-5.5c.6-.5.6-1.3 0-1.8l-7-5.5C6.9 5.2 6 5.7 6 6.5z"/><rect x="16" y="5" width="2.6" height="14" rx="1"/></svg>
+ </button>
 </div>
 <div id="songFrame" aria-hidden="true"></div>
 <a class="wa-float" id="waFloat" href="https://wa.me/963945631537?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20Switch%20%F0%9F%91%8B%20%D8%A3%D8%B1%D8%B3%D9%84%200%20%D8%AF%D8%A7%D8%A6%D9%85%D9%8B%D8%A7%20%D9%84%D9%84%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg>راسلنا على واتساب</a>
@@ -483,18 +486,23 @@ if(wall){const wo2=new IntersectionObserver(e=>{if(e[0].isIntersecting){wall.cla
    Browsers block unmuted autoplay, so playback starts muted and the
    first tap anywhere (or the button) turns the sound on. */
 (()=>{const toast=document.getElementById('songToast'),btn=document.getElementById('songMute');
-let player=null,ready=false,userMuted=false,soundOn=false;
+let player=null,ready=false,userMuted=false,soundOn=false,cur=0;
+const tracks=[{id:'fDrTbLXHKu8',t:'Mind',a:'Skrillex & Diplo feat. Kai'},
+{id:'zyXmsVwZqX4',t:'Why We Lose',a:'Cartoon, Jéja feat. Coleman Trapp'}];
+const titleEl=toast.querySelector('.song-title'),artistEl=toast.querySelector('.song-artist');
+const showTrack=()=>{titleEl.textContent=tracks[cur].t;artistEl.textContent=tracks[cur].a;
+ toast.classList.remove('mini');clearTimeout(toast._c);toast._c=setTimeout(collapse,7000)};
 const setUI=()=>{const m=!soundOn||userMuted;toast.classList.toggle('muted',m);
  btn.setAttribute('aria-pressed',m);btn.setAttribute('aria-label',m?'تشغيل الأغنية':'إيقاف الأغنية')};
 const collapse=()=>toast.classList.add('mini');
 setTimeout(()=>toast.classList.add('show'),600);
 setTimeout(collapse,7600);
 const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
-window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('songFrame',{height:'1',width:'1',videoId:'fDrTbLXHKu8',
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('songFrame',{height:'1',width:'1',videoId:tracks[0].id,
  playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0},
  events:{onReady:e=>{ready=true;e.target.playVideo()},
  onStateChange:e=>{toast.classList.toggle('paused',e.data!==1);
-  if(e.data===0){e.target.seekTo(0);e.target.playVideo()}}}})};
+  if(e.data===0){cur=(cur+1)%tracks.length;showTrack();e.target.loadVideoById(tracks[cur].id);if(!soundOn||userMuted)e.target.mute()}}}})};
 const enableSound=()=>{if(!ready||userMuted||soundOn)return;
  player.unMute();player.setVolume(70);player.playVideo();soundOn=true;setUI()};
 addEventListener('pointerdown',e=>{if(!toast.contains(e.target))enableSound()},{once:false});
@@ -505,6 +513,10 @@ btn.onclick=()=>{if(!ready)return;
  if(userMuted)player.pauseVideo();else{player.unMute();player.playVideo()}
  toast.classList.toggle('paused',userMuted);
  setUI()};
+document.getElementById('songNext').onclick=()=>{if(!ready)return;
+ cur=(cur+1)%tracks.length;showTrack();player.loadVideoById(tracks[cur].id);
+ if(soundOn&&!userMuted){player.unMute();player.setVolume(70)}else player.mute();
+ toast.classList.remove('paused')};
 setUI()})();
 </script>
 </body></html>
